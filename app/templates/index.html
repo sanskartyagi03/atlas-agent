@@ -351,6 +351,9 @@
     .tag-completed { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
     .tag-partial { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
     .tag-insufficient { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+    .tag-loop { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .tag-budget { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .tag-timeout { background: #fdf4ff; color: #a21caf; border: 1px solid #f5d0fe; }
 
     .validation-metric {
       display: flex;
@@ -840,11 +843,21 @@
 
       // Status Tag
       const statusTag = document.getElementById('res-status-tag');
-      statusTag.textContent = data.research_status || 'COMPLETED';
-      statusTag.className = 'status-tag ' + (
-        data.research_status === 'COMPLETED' ? 'tag-completed' :
-        data.research_status === 'PARTIAL_EVIDENCE' ? 'tag-partial' : 'tag-insufficient'
-      );
+      const rawStatus = (data.research_status || 'COMPLETED').toUpperCase();
+      statusTag.textContent = rawStatus;
+      if (rawStatus === 'COMPLETED') {
+        statusTag.className = 'status-tag tag-completed';
+      } else if (rawStatus === 'PARTIAL' || rawStatus === 'PARTIAL_EVIDENCE') {
+        statusTag.className = 'status-tag tag-partial';
+      } else if (rawStatus === 'LOOP_DETECTED') {
+        statusTag.className = 'status-tag tag-loop';
+      } else if (rawStatus === 'BUDGET_EXCEEDED' || rawStatus === 'MAX_ITERATIONS_REACHED') {
+        statusTag.className = 'status-tag tag-budget';
+      } else if (rawStatus === 'TIMEOUT' || rawStatus === 'TIMED_OUT') {
+        statusTag.className = 'status-tag tag-timeout';
+      } else {
+        statusTag.className = 'status-tag tag-insufficient';
+      }
 
       // Validation Score
       const valScorePct = Math.round((data.validation_score || 0) * 100);

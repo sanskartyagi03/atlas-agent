@@ -151,5 +151,12 @@ async def supervisor_node(state: AgentState, llm: LLMProvider) -> dict[str, Any]
         "status": status_mapping.get(next_target, state.get("status")),
     }
 
-    LoopGuard.register_action(update, "supervisor", "route", f"{next_target}:{reason}")
+    LoopGuard.register_action(
+        update,
+        "supervisor",
+        "route",
+        f"{next_target}:{reason}:iter_{state.get('iteration_count', 0)}:"
+        f"queries_{len(state.get('executed_queries', []))}:"
+        f"urls_{len(state.get('visited_urls', []))}",
+    )
     return update

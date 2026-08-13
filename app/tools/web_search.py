@@ -1,7 +1,7 @@
 """Search Provider interface and implementations (Mock & DuckDuckGo/Tavily)."""
 
 from typing import Protocol, runtime_checkable
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 
@@ -164,7 +164,21 @@ class DuckDuckGoSearchProvider:
                     title_elem = result.find("a", class_="result__a")
                     snippet_elem = result.find("a", class_="result__snippet")
                     if title_elem and title_elem.get("href"):
-                        href = title_elem["href"]
+                        href = str(title_elem["href"])
+
+                        # Extract target URL from DuckDuckGo redirect wrapper if present
+                        if "uddg=" in href:
+                            qs = parse_qs(urlparse(href).query)
+                            if "uddg" in qs and qs["uddg"]:
+                                href = qs["uddg"][0]
+                        elif href.startswith("/l/?"):
+                            qs = parse_qs(urlparse(href).query)
+                            if "uddg" in qs and qs["uddg"]:
+                                href = qs["uddg"][0]
+
+                        if not href.startswith(("http://", "https://")):
+                            continue
+
                         title = title_elem.get_text(strip=True)
                         snippet = snippet_elem.get_text(strip=True) if snippet_elem else ""
                         domain = urlparse(href).netloc or "web"
@@ -180,7 +194,9 @@ class DuckDuckGoSearchProvider:
                         if len(results) >= limit:
                             break
 
-                return results if results else await MockSearchProvider().search(query, limit=limit)
+                return (
+                    results if results else await MockSearchProvider().search(query, limit=limit)
+                )
 
         except Exception as exc:
             logger.warning("duckduckgo_search_exception", error=str(exc))
