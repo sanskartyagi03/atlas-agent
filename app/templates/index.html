@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas — Multi-Agent Research Orchestrator</title>
+  <meta name="description" content="Autonomous research powered by specialized AI agents using LangGraph and Gemini.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-subtle: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 0 16px 64px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      padding: 32px 0 24px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: var(--text-main);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-light);
+    }
+
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .status-dot.offline {
+      background: var(--error);
+    }
+
+    /* Section Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Input Form */
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--text-main);
+      background: #ffffff;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .examples-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 16px 0 8px 0;
+    }
+
+    .example-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      background: var(--primary-subtle);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    /* Execution Progress Box */
+    .execution-box {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .progress-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .elapsed-timer {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-page);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* Conceptual Pipeline Visualizer */
+    .pipeline-container {
+      margin: 20px 0;
+    }
+
+    .pipeline-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .pipeline-grid {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pipeline-step {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pipeline-step.active {
+      background: var(--primary-subtle);
+      border-color: #93c5fd;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .pipeline-arrow {
+      color: var(--text-light);
+      font-size: 12px;
+    }
+
+    .info-callout {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    /* Results Dashboard */
+    .results-box {
+      display: none;
+    }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-completed { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .tag-partial { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+    .tag-insufficient { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+
+    .validation-metric {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .summary-box {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .findings-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .findings-list li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .findings-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    /* Evidence Grid */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .evidence-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .evidence-claim {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .evidence-source {
+      font-size: 12px;
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .evidence-source:hover {
+      text-decoration: underline;
+    }
+
+    .evidence-quote {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-muted);
+      border-left: 2px solid #cbd5e1;
+      padding-left: 10px;
+      margin-top: 4px;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    /* Educational Architecture & Safety */
+    .arch-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 16px 0;
+      padding: 16px;
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .arch-node {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .safety-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .safety-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .safety-item h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .safety-item p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--error-bg);
+      border: 1px solid #fecaca;
+      color: var(--error);
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-title">
+          <span class="logo-badge">ATLAS</span>
+          <h1>Multi-Agent Research Orchestrator</h1>
+        </div>
+        <p class="subtitle">Autonomous research powered by specialized AI agents.</p>
+      </div>
+      <div class="status-indicator">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Checking System Status...</span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <!-- Research Input Section -->
+    <div class="card">
+      <div class="card-title">
+        <span>Research Task</span>
+      </div>
+      <textarea id="query-input" placeholder="Compare PostgreSQL and MongoDB for a real-time chat application"></textarea>
+
+      <div class="examples-label">Example Tasks</div>
+      <div class="example-pills">
+        <button class="pill" onclick="setQuery('Compare PostgreSQL and MongoDB for a real-time chat application')">
+          PostgreSQL vs MongoDB
+        </button>
+        <button class="pill" onclick="setQuery('Research the advantages and disadvantages of microservices vs modular monolith architecture')">
+          Microservices vs Modular Monolith
+        </button>
+        <button class="pill" onclick="setQuery('Compare FastAPI and Go for a high-throughput backend service')">
+          FastAPI vs Go
+        </button>
+      </div>
+
+      <div class="action-bar">
+        <button id="run-btn" class="btn-primary" onclick="startResearch()">
+          <span>Run Research</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Research Execution Loading State -->
+    <div id="execution-box" class="execution-box">
+      <div class="progress-header">
+        <div class="progress-status">
+          <div class="spinner"></div>
+          <span>Atlas is actively researching...</span>
+        </div>
+        <div id="elapsed-timer" class="elapsed-timer">Elapsed: 00:00</div>
+      </div>
+
+      <div class="pipeline-container">
+        <div class="pipeline-title">Conceptual Agent Pipeline Flow</div>
+        <div class="pipeline-grid">
+          <div class="pipeline-step active">Supervisor</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Planner</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Search</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Scraper</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Data Processor</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Researcher</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Validator</div>
+          <span class="pipeline-arrow">→</span>
+          <div class="pipeline-step">Writer</div>
+        </div>
+      </div>
+
+      <div class="info-callout">
+        Atlas validates research quality before generating the final report. If important evidence is missing, the supervisor can initiate another targeted research cycle.
+      </div>
+    </div>
+
+    <!-- Results Dashboard -->
+    <div id="results-box" class="results-box">
+      <div class="status-banner">
+        <div>
+          <span style="font-size: 13px; color: var(--text-muted);">Research Status:</span>
+          <span id="res-status-tag" class="status-tag tag-completed">COMPLETED</span>
+        </div>
+        <div class="validation-metric">
+          <span style="font-size: 13px; color: var(--text-muted);">Validation Completeness:</span>
+          <span id="res-val-score" class="score-badge">0%</span>
+          <span id="res-val-passed" class="status-tag tag-completed">Passed</span>
+        </div>
+      </div>
+
+      <!-- Executive Summary -->
+      <div class="card">
+        <div class="card-title">Executive Summary</div>
+        <div id="res-summary" class="summary-box"></div>
+      </div>
+
+      <!-- Key Findings -->
+      <div class="card">
+        <div class="card-title">Key Grounded Findings</div>
+        <ul id="res-findings" class="findings-list"></ul>
+      </div>
+
+      <!-- Grounded Evidence -->
+      <div class="card">
+        <div class="card-title">Grounded Web Evidence</div>
+        <div id="res-evidence" class="evidence-grid"></div>
+      </div>
+
+      <!-- Sources & Limitations -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        <div class="card">
+          <div class="card-title">Cited Web Sources</div>
+          <ul id="res-sources" style="padding-left: 20px; font-size: 13px; line-height: 1.8;"></ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Limitations & Research Gaps</div>
+          <ul id="res-limitations" style="padding-left: 20px; font-size: 13px; line-height: 1.8; color: var(--text-muted);"></ul>
+        </div>
+      </div>
+
+      <!-- Execution Metrics -->
+      <div class="card">
+        <div class="card-title">Execution Metrics & Resource Budgets</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div id="m-iterations" class="metric-val">0</div>
+            <div class="metric-lbl">Iterations</div>
+          </div>
+          <div class="metric-card">
+            <div id="m-llm" class="metric-val">0</div>
+            <div class="metric-lbl">LLM Calls</div>
+          </div>
+          <div class="metric-card">
+            <div id="m-search" class="metric-val">0</div>
+            <div class="metric-lbl">Search Queries</div>
+          </div>
+          <div class="metric-card">
+            <div id="m-scraped" class="metric-val">0</div>
+            <div class="metric-lbl">Pages Scraped</div>
+          </div>
+          <div class="metric-card">
+            <div id="m-time" class="metric-val">0s</div>
+            <div class="metric-lbl">Execution Time</div>
+          </div>
+          <div class="metric-card">
+            <div id="m-reason" class="metric-val" style="font-size: 14px;">VALIDATED</div>
+            <div class="metric-lbl">Termination Reason</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How Atlas Works Architecture Explanation -->
+    <div class="card" style="margin-top: 32px;">
+      <div class="card-title">How Atlas Works</div>
+      <p style="font-size: 14px; color: var(--text-muted);">
+        Atlas coordinates autonomous multi-agent research using stateful LangGraph graph transitions. Specialized agents do NOT call each other directly; the Supervisor controls orchestration based on verified research quality.
+      </p>
+
+      <div class="arch-flow">
+        <span class="arch-node">User Query</span> →
+        <span class="arch-node">Supervisor</span> →
+        <span class="arch-node">Planner</span> →
+        <span class="arch-node">Search</span> →
+        <span class="arch-node">Scraper</span> →
+        <span class="arch-node">Data Processor</span> →
+        <span class="arch-node">Researcher</span> →
+        <span class="arch-node">Validator</span>
+      </div>
+
+      <div style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+        <strong>Sufficient Evidence:</strong> Validator → Writer → Final Executive Report<br>
+        <strong>Insufficient Evidence:</strong> Validator → Supervisor → Targeted Re-planning → Refinement Loop
+      </div>
+    </div>
+
+    <!-- Loop Safety Explanation -->
+    <div class="card">
+      <div class="card-title">Loop Safety & Budget Limits</div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+        To prevent infinite execution loops and API budget exhaustion, Atlas enforces strict autonomous safety guards via LoopGuard:
+      </p>
+
+      <div class="safety-list">
+        <div class="safety-item">
+          <h4>Execution Budgets</h4>
+          <p>Strict limits on max graph iterations, LLM invocations, search queries, and scraped web pages.</p>
+        </div>
+        <div class="safety-item">
+          <h4>Deduplication Guard</h4>
+          <p>Prevents re-executing duplicate search queries, visiting duplicate URLs, or issuing repetitive actions.</p>
+        </div>
+        <div class="safety-item">
+          <h4>Stagnant Quality Prevention</h4>
+          <p>Monitors validation score delta to detect non-improving research cycles and trigger safe termination.</p>
+        </div>
+        <div class="safety-item">
+          <h4>Bounded Termination</h4>
+          <p>Guarantees partial report delivery when evidence is available or explicit insufficient evidence state when ungrounded.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timerInterval = null;
+    let startTime = 0;
+
+    // Check system status on page load
+    async function checkHealth() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      try {
+        const res = await fetch('/health');
+        if (res.ok) {
+          dot.className = 'status-dot online';
+          text.textContent = 'System Online';
+        } else {
+          dot.className = 'status-dot offline';
+          text.textContent = 'System Degradation';
+        }
+      } catch (e) {
+        dot.className = 'status-dot offline';
+        text.textContent = 'System Offline';
+      }
+    }
+
+    function setQuery(text) {
+      document.getElementById('query-input').value = text;
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('error-banner');
+      b.textContent = msg;
+      b.style.display = 'block';
+    }
+
+    function clearError() {
+      const b = document.getElementById('error-banner');
+      b.style.display = 'none';
+      b.textContent = '';
+    }
+
+    function startTimer() {
+      startTime = Date.now();
+      const timerEl = document.getElementById('elapsed-timer');
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        timerEl.textContent = `Elapsed: ${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+    }
+
+    async function startResearch() {
+      clearError();
+      const input = document.getElementById('query-input');
+      const query = input.value.trim();
+
+      if (!query) {
+        showError('Please enter a research prompt before starting.');
+        return;
+      }
+
+      const runBtn = document.getElementById('run-btn');
+      const execBox = document.getElementById('execution-box');
+      const resBox = document.getElementById('results-box');
+
+      runBtn.disabled = true;
+      execBox.style.display = 'block';
+      resBox.style.display = 'none';
+      startTimer();
+
+      try {
+        const response = await fetch('/api/research', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: query })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || 'Failed to process research request.');
+        }
+
+        renderResults(data);
+      } catch (err) {
+        showError(err.message || 'An error occurred during research execution.');
+      } finally {
+        stopTimer();
+        runBtn.disabled = false;
+        execBox.style.display = 'none';
+      }
+    }
+
+    function renderResults(data) {
+      const resBox = document.getElementById('results-box');
+      resBox.style.display = 'block';
+
+      // Status Tag
+      const statusTag = document.getElementById('res-status-tag');
+      statusTag.textContent = data.research_status || 'COMPLETED';
+      statusTag.className = 'status-tag ' + (
+        data.research_status === 'COMPLETED' ? 'tag-completed' :
+        data.research_status === 'PARTIAL_EVIDENCE' ? 'tag-partial' : 'tag-insufficient'
+      );
+
+      // Validation Score
+      const valScorePct = Math.round((data.validation_score || 0) * 100);
+      document.getElementById('res-val-score').textContent = valScorePct + '%';
+      
+      const valPassed = document.getElementById('res-val-passed');
+      valPassed.textContent = data.validation_passed ? 'Passed' : 'Partial / Incomplete';
+      valPassed.className = 'status-tag ' + (data.validation_passed ? 'tag-completed' : 'tag-partial');
+
+      // Executive Summary
+      document.getElementById('res-summary').textContent = data.summary || 'No summary available.';
+
+      // Key Findings
+      const findingsUl = document.getElementById('res-findings');
+      findingsUl.innerHTML = '';
+      (data.findings || []).forEach(f => {
+        const li = document.createElement('li');
+        li.textContent = f;
+        findingsUl.appendChild(li);
+      });
+
+      // Grounded Evidence
+      const evidenceDiv = document.getElementById('res-evidence');
+      evidenceDiv.innerHTML = '';
+      (data.evidence || []).forEach(e => {
+        const card = document.createElement('div');
+        card.className = 'evidence-card';
+        const title = e.source_title || e.source_url || 'Source Link';
+        const confPct = Math.round((e.confidence || 1.0) * 100);
+        card.innerHTML = `
+          <div class="evidence-claim">${escapeHtml(e.claim)}</div>
+          <a class="evidence-source" href="${escapeHtml(e.source_url)}" target="_blank" rel="noopener noreferrer">🌐 ${escapeHtml(title)} (${confPct}% Confidence)</a>
+          ${e.quote_or_excerpt ? `<div class="evidence-quote">"${escapeHtml(e.quote_or_excerpt)}"</div>` : ''}
+        `;
+        evidenceDiv.appendChild(card);
+      });
+
+      // Sources
+      const sourcesUl = document.getElementById('res-sources');
+      sourcesUl.innerHTML = '';
+      (data.sources || []).forEach(s => {
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${escapeHtml(s)}" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;">${escapeHtml(s)}</a>`;
+        sourcesUl.appendChild(li);
+      });
+
+      // Limitations
+      const limitUl = document.getElementById('res-limitations');
+      limitUl.innerHTML = '';
+      (data.limitations || []).forEach(l => {
+        const li = document.createElement('li');
+        li.textContent = l;
+        limitUl.appendChild(li);
+      });
+
+      // Execution Metrics
+      const exec = data.execution || {};
+      document.getElementById('m-iterations').textContent = exec.iterations || 0;
+      document.getElementById('m-llm').textContent = exec.llm_calls || 0;
+      document.getElementById('m-search').textContent = exec.search_queries || 0;
+      document.getElementById('m-scraped').textContent = exec.pages_scraped || 0;
+      document.getElementById('m-time').textContent = (exec.execution_time_seconds || 0).toFixed(1) + 's';
+      document.getElementById('m-reason').textContent = exec.termination_reason || 'COMPLETED';
+
+      resBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onload = checkHealth;
+  </script>
+</body>
+</html>
